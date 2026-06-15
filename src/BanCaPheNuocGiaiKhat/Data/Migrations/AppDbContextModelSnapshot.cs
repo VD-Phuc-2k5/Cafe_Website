@@ -65,6 +65,153 @@ namespace BanCaPheNuocGiaiKhat.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Invoice", b =>
+                {
+                    b.Property<int>("InvoiceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("invoice_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InvoiceId"));
+
+                    b.Property<decimal>("CashGiven")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("cash_given");
+
+                    b.Property<decimal>("ChangeAmount")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("change_amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("InvoiceCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("invoice_code");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int")
+                        .HasColumnName("order_id");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("paid_at");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.HasKey("InvoiceId");
+
+                    b.HasIndex("InvoiceCode")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("invoices", (string)null);
+                });
+
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Order", b =>
+                {
+                    b.Property<int>("OrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("order_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
+
+                    b.Property<decimal?>("CashGiven")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("cash_given");
+
+                    b.Property<decimal?>("ChangeAmount")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("change_amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<int?>("StaffId")
+                        .HasColumnType("int")
+                        .HasColumnName("staff_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasDefaultValue("pending")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("StaffId");
+
+                    b.ToTable("orders", (string)null);
+                });
+
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.OrderItem", b =>
+                {
+                    b.Property<int>("OrderItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("order_item_id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderItemId"));
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int")
+                        .HasColumnName("order_id");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("product_name");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("OrderItemId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("order_items", (string)null);
+                });
+
             modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Product", b =>
                 {
                     b.Property<int>("ProductId")
@@ -1067,6 +1214,45 @@ namespace BanCaPheNuocGiaiKhat.Data.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Invoice", b =>
+                {
+                    b.HasOne("BanCaPheNuocGiaiKhat.Models.Entities.Order", "Order")
+                        .WithOne("Invoice")
+                        .HasForeignKey("BanCaPheNuocGiaiKhat.Models.Entities.Invoice", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Order", b =>
+                {
+                    b.HasOne("BanCaPheNuocGiaiKhat.Models.Entities.User", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.OrderItem", b =>
+                {
+                    b.HasOne("BanCaPheNuocGiaiKhat.Models.Entities.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BanCaPheNuocGiaiKhat.Models.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Product", b =>
                 {
                     b.HasOne("BanCaPheNuocGiaiKhat.Models.Entities.Category", "Category")
@@ -1104,6 +1290,13 @@ namespace BanCaPheNuocGiaiKhat.Data.Migrations
                     b.Navigation("Children");
 
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Order", b =>
+                {
+                    b.Navigation("Invoice");
+
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("BanCaPheNuocGiaiKhat.Models.Entities.Product", b =>
