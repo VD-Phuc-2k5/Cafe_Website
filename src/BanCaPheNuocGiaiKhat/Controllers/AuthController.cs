@@ -205,7 +205,7 @@ public class AuthController : Controller
 
     [HttpGet]
     [Authorize(Roles = UserRoles.Staff)]
-    public IActionResult StaffHome() => View("~/Views/Staff/Home/Index.cshtml");
+    public IActionResult StaffHome() => RedirectToAction("Index", "BanHang");
 
     [HttpGet]
     [Authorize(Roles = UserRoles.Customer)]

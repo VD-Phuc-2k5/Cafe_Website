@@ -36,9 +36,12 @@
                     <input type="text" placeholder="Search coffees..." aria-label="Search" />
                 </div>
 
-                <a href="#" class="site-nav__icon-btn" aria-label="Cart" title="Giỏ hàng">
-                    <i class="bi bi-bag" style="font-size:17px;"></i>
-                </a>
+                @if (User.IsInRole("customer"))
+                {
+                    <a asp-controller="GioHang" asp-action="Index" class="site-nav__icon-btn" aria-label="Cart" title="Giỏ hàng">
+                        <i class="bi bi-bag" style="font-size:17px;"></i>
+                    </a>
+                }
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
