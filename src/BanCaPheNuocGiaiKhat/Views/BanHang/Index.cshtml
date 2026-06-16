@@ -18,6 +18,91 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 1.5rem;
+    min-width: 0;
+}
+.pos-inner {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+    gap: 1rem;
+}
+.pos-tree {
+    border-right: 1px solid var(--border);
+    padding-right: 1rem;
+}
+.pos-tree-title {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    margin-bottom: .6rem;
+    padding-left: .5rem;
+}
+.pos-tree-item {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .38rem .5rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: .82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: background .15s, color .15s;
+    user-select: none;
+}
+.pos-tree-item:hover { background: var(--cream-deep); color: var(--text-primary); }
+.pos-tree-item.active { background: var(--coffee-darkest); color: #fff; }
+.pos-tree-item .cat-count {
+    margin-left: auto;
+    font-size: .7rem;
+    opacity: .65;
+    font-weight: 400;
+}
+.pos-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .75rem;
+    flex-wrap: wrap;
+}
+.pos-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream-white);
+    color: var(--text-primary);
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+}
+.pos-page-btn:hover { background: var(--cream-deep); }
+.pos-page-btn.active {
+    background: var(--coffee-darkest);
+    color: #fff;
+    border-color: var(--coffee-darkest);
+    font-weight: 700;
+}
+.pos-page-btn:disabled { opacity: .4; cursor: default; }
+@@media (max-width: 900px) {
+    .pos-inner { grid-template-columns: 1fr; }
+    .pos-tree {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding-right: 0;
+        padding-bottom: .6rem;
+        margin-bottom: .4rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .3rem;
+    }
+    .pos-tree-title { display: none; }
 }
 .pos-search {
     position: relative;
@@ -267,6 +352,14 @@
         <div class="pos-layout">
 
             <div class="pos-products">
+                <div class="pos-inner">
+                    <!-- Category tree -->
+                    <div class="pos-tree" id="posTree">
+                        <div class="pos-tree-title">Danh mục</div>
+                    </div>
+
+                    <!-- Search + grid -->
+                    <div>
                 <div class="pos-search">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
@@ -288,6 +381,7 @@
                                  data-name="@p.Name"
                                  data-price="@p.Price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
                                  data-search="@p.Name.ToLower() @(p.CategoryName?.ToLower())"
+                                 data-catname="@(p.CategoryName ?? "")"
                                  onclick="addToCart(this)">
                                 @if (!string.IsNullOrEmpty(p.ThumbnailUrl))
                                 {
@@ -308,6 +402,9 @@
                         }
                     </div>
                 }
+                        <div id="posPagination" class="pos-pagination"></div>
+                    </div><!-- /search+grid -->
+                </div><!-- /pos-inner -->
             </div>
 
             <div class="pos-panel">
@@ -435,12 +532,95 @@ function renderCart() {
     }).join('');
 }
 
-document.getElementById('productSearch').addEventListener('input', function() {
-    var q = this.value.trim().toLowerCase();
-    document.querySelectorAll('.product-card-pos').forEach(function(card) {
-        var match = !q || card.dataset.search.includes(q);
-        card.style.display = match ? '' : 'none';
+var activeCategory = '';
+var currentPage = 1;
+var PAGE_SIZE = 12;
+
+function getVisibleCards() {
+    var q = document.getElementById('productSearch').value.trim().toLowerCase();
+    var all = Array.from(document.querySelectorAll('.product-card-pos'));
+    return all.filter(function(card) {
+        var matchSearch = !q || card.dataset.search.includes(q);
+        var matchCat = !activeCategory || card.dataset.catname === activeCategory;
+        return matchSearch && matchCat;
     });
-});
+}
+
+function renderPage() {
+    var visible = getVisibleCards();
+    var totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    var start = (currentPage - 1) * PAGE_SIZE;
+    var end   = start + PAGE_SIZE;
+
+    // hide all, then show current page's slice
+    document.querySelectorAll('.product-card-pos').forEach(function(c) { c.style.display = 'none'; });
+    visible.slice(start, end).forEach(function(c) { c.style.display = ''; });
+
+    // rebuild pagination buttons
+    var pg = document.getElementById('posPagination');
+    pg.innerHTML = '';
+    if (totalPages <= 1) return;
+
+    function makeBtn(label, page, disabled, active) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pos-page-btn' + (active ? ' active' : '');
+        btn.textContent = label;
+        btn.disabled = disabled;
+        btn.addEventListener('click', function() { currentPage = page; renderPage(); });
+        return btn;
+    }
+
+    pg.appendChild(makeBtn('‹', currentPage - 1, currentPage === 1, false));
+    for (var p = 1; p <= totalPages; p++) {
+        pg.appendChild(makeBtn(p, p, false, p === currentPage));
+    }
+    pg.appendChild(makeBtn('›', currentPage + 1, currentPage === totalPages, false));
+}
+
+function applyFilters() {
+    currentPage = 1;
+    renderPage();
+}
+
+document.getElementById('productSearch').addEventListener('input', applyFilters);
+
+// Build category tree
+(function buildTree() {
+    var counts = {};
+    document.querySelectorAll('.product-card-pos').forEach(function(card) {
+        var cat = card.dataset.catname || '';
+        counts[cat] = (counts[cat] || 0) + 1;
+    });
+    var total = document.querySelectorAll('.product-card-pos').length;
+    var tree = document.getElementById('posTree');
+
+    function makeItem(label, catVal, count) {
+        var el = document.createElement('div');
+        el.className = 'pos-tree-item' + (catVal === activeCategory ? ' active' : '');
+        el.dataset.cat = catVal;
+        el.innerHTML = '<i class="bi bi-' + (catVal === '' ? 'grid' : 'tag') + '"></i>' +
+            '<span>' + (label || 'Khác') + '</span>' +
+            '<span class="cat-count">' + count + '</span>';
+        el.addEventListener('click', function() {
+            activeCategory = catVal;
+            document.querySelectorAll('.pos-tree-item').forEach(function(i) { i.classList.remove('active'); });
+            el.classList.add('active');
+            applyFilters();
+        });
+        return el;
+    }
+
+    tree.appendChild(makeItem('Tất cả', '', total));
+
+    var sorted = Object.keys(counts).filter(function(k) { return k !== ''; }).sort();
+    sorted.forEach(function(cat) {
+        tree.appendChild(makeItem(cat, cat, counts[cat]));
+    });
+
+    renderPage();
+})();
 </script>
 }

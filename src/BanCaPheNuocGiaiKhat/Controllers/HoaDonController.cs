@@ -17,11 +17,21 @@ public class HoaDonController : Controller
     }
 
     // GET /HoaDon
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1)
     {
-        var invoices = await _db.Invoices
+        const int pageSize = 10;
+        var query = _db.Invoices
             .Include(i => i.Order).ThenInclude(o => o.Staff)
-            .OrderByDescending(i => i.PaidAt)
+            .OrderByDescending(i => i.PaidAt);
+
+        int totalItems = await query.CountAsync();
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+        if (page < 1) page = 1;
+        if (totalPages > 0 && page > totalPages) page = totalPages;
+
+        var invoices = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(i => new HoaDonTomTatViewModel
             {
                 InvoiceId   = i.InvoiceId,
@@ -32,7 +42,12 @@ public class HoaDonController : Controller
             })
             .ToListAsync();
 
-        return View(new DanhSachHoaDonViewModel { Invoices = invoices });
+        return View(new DanhSachHoaDonViewModel
+        {
+            Invoices    = invoices,
+            CurrentPage = page,
+            TotalPages  = Math.Max(1, totalPages)
+        });
     }
 
     // POST /HoaDon/Xoa/{id}

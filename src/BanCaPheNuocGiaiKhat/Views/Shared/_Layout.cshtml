@@ -26,8 +26,16 @@
 
             <ul class="site-nav__links">
                 <li><a asp-controller="SanPham" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "SanPham" ? "active" : "")">Shop</a></li>
-                <li><a href="#">Categories</a></li>
-                <li><a href="#">About</a></li>
+                @if (User.IsInRole("staff"))
+                {
+                    <li>
+                        <a asp-controller="BanHang"
+                        asp-action="Index"
+                        class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "BanHang" ? "active" : "")">
+                            Sales Desk
+                        </a>
+                    </li>
+                }
             </ul>
 
             <div class="site-nav__right">

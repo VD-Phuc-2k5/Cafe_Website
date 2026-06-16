@@ -21,8 +21,9 @@ public class DonHangOnlineController : Controller
         ["pending", "processing", "shipping", "delivered", "cancelled"];
 
     // GET /DonHangOnline
-    public async Task<IActionResult> Index(string? status)
+    public async Task<IActionResult> Index(string? status, int page = 1)
     {
+        const int pageSize = 10;
         var query = _db.Orders
             .Where(o => o.OrderType == "online")
             .Include(o => o.Customer)
@@ -32,7 +33,14 @@ public class DonHangOnlineController : Controller
         if (!string.IsNullOrEmpty(status))
             query = query.Where(o => o.Status == status);
 
+        int totalItems = await query.CountAsync();
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+        if (page < 1) page = 1;
+        if (totalPages > 0 && page > totalPages) page = totalPages;
+
         var orders = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(o => new DonHangOnlineTomTatViewModel
             {
                 OrderId        = o.OrderId,
@@ -46,7 +54,13 @@ public class DonHangOnlineController : Controller
             })
             .ToListAsync();
 
-        return View(new DonHangOnlineListViewModel { Orders = orders, FilterStatus = status });
+        return View(new DonHangOnlineListViewModel
+        {
+            Orders       = orders,
+            FilterStatus = status,
+            CurrentPage  = page,
+            TotalPages   = Math.Max(1, totalPages)
+        });
     }
 
     // GET /DonHangOnline/ChiTiet/{id}

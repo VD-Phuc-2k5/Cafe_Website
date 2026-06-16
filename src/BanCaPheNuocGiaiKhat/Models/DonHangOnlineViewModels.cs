@@ -16,6 +16,8 @@ public class DonHangOnlineListViewModel
 {
     public List<DonHangOnlineTomTatViewModel> Orders { get; set; } = new();
     public string? FilterStatus { get; set; }
+    public int CurrentPage { get; set; } = 1;
+    public int TotalPages { get; set; } = 1;
 }
 
 public class DonHangOnlineChiTietViewModel
