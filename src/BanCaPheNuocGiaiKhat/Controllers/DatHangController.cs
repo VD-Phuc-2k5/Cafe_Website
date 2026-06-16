@@ -148,6 +148,83 @@ public class DatHangController : Controller
         return RedirectToAction(nameof(ThanhCong), new { orderId = order.OrderId });
     }
 
+    // GET /DatHang/DonHangCuaToi
+    public async Task<IActionResult> DonHangCuaToi(string? status, int page = 1)
+    {
+        const int pageSize = 10;
+        var userId = GetUserId();
+
+        var query = _db.Orders
+            .Where(o => o.CustomerId == userId && o.OrderType == "online")
+            .OrderByDescending(o => o.CreatedAt)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(status))
+            query = query.Where(o => o.Status == status);
+
+        int totalItems = await query.CountAsync();
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+        if (page < 1) page = 1;
+        if (totalPages > 0 && page > totalPages) page = totalPages;
+
+        var orders = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(o => new DonHangCuaToiTomTatViewModel
+            {
+                OrderId       = o.OrderId,
+                TotalAmount   = o.TotalAmount,
+                Status        = o.Status,
+                PaymentStatus = o.PaymentStatus,
+                CreatedAt     = o.CreatedAt,
+                ItemCount     = o.OrderItems.Count
+            })
+            .ToListAsync();
+
+        return View(new DonHangCuaToiListViewModel
+        {
+            Orders       = orders,
+            FilterStatus = status,
+            CurrentPage  = page,
+            TotalPages   = Math.Max(1, totalPages)
+        });
+    }
+
+    // GET /DatHang/TheoDoi/{id}
+    public async Task<IActionResult> TheoDoi(int id)
+    {
+        var userId = GetUserId();
+
+        var order = await _db.Orders
+            .Include(o => o.OrderItems)
+            .FirstOrDefaultAsync(o => o.OrderId == id && o.CustomerId == userId && o.OrderType == "online");
+
+        if (order == null) return NotFound();
+
+        var vm = new DonHangCuaToiChiTietViewModel
+        {
+            OrderId         = order.OrderId,
+            RecipientName   = order.RecipientName,
+            RecipientPhone  = order.RecipientPhone,
+            DeliveryAddress = order.DeliveryAddress,
+            Notes           = order.Notes,
+            TotalAmount     = order.TotalAmount,
+            Status          = order.Status,
+            PaymentStatus   = order.PaymentStatus,
+            CreatedAt       = order.CreatedAt,
+            UpdatedAt       = order.UpdatedAt,
+            Items           = order.OrderItems.Select(i => new DatHangItemViewModel
+            {
+                ProductName = i.ProductName,
+                UnitPrice   = i.UnitPrice,
+                Quantity    = i.Quantity,
+                Subtotal    = i.Subtotal
+            }).ToList()
+        };
+
+        return View(vm);
+    }
+
     // GET /DatHang/ThanhCong/{orderId}
     public async Task<IActionResult> ThanhCong(int orderId)
     {

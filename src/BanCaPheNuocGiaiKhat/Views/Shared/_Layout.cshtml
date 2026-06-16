@@ -36,6 +36,16 @@
                         </a>
                     </li>
                 }
+                @if (User.IsInRole("customer"))
+                {
+                    <li>
+                        <a asp-controller="DatHang"
+                           asp-action="DonHangCuaToi"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "DatHang" ? "active" : "")">
+                            Đơn hàng
+                        </a>
+                    </li>
+                }
             </ul>
 
             <div class="site-nav__right">

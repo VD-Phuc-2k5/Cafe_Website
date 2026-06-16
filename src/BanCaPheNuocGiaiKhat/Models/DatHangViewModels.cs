@@ -46,3 +46,36 @@ public class DatHangItemViewModel
     public int Quantity { get; set; }
     public decimal Subtotal { get; set; }
 }
+
+public class DonHangCuaToiTomTatViewModel
+{
+    public int OrderId { get; set; }
+    public decimal TotalAmount { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string PaymentStatus { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+    public int ItemCount { get; set; }
+}
+
+public class DonHangCuaToiListViewModel
+{
+    public List<DonHangCuaToiTomTatViewModel> Orders { get; set; } = new();
+    public string? FilterStatus { get; set; }
+    public int CurrentPage { get; set; } = 1;
+    public int TotalPages { get; set; } = 1;
+}
+
+public class DonHangCuaToiChiTietViewModel
+{
+    public int OrderId { get; set; }
+    public string? RecipientName { get; set; }
+    public string? RecipientPhone { get; set; }
+    public string? DeliveryAddress { get; set; }
+    public string? Notes { get; set; }
+    public decimal TotalAmount { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string PaymentStatus { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public List<DatHangItemViewModel> Items { get; set; } = new();
+}

@@ -209,7 +209,7 @@ public class AuthController : Controller
 
     [HttpGet]
     [Authorize(Roles = UserRoles.Customer)]
-    public IActionResult CustomerHome() => View("~/Views/Customer/Home/Index.cshtml");
+    public IActionResult CustomerHome() => RedirectToAction("DonHangCuaToi", "DatHang");
 
     [HttpGet]
     [AllowAnonymous]
