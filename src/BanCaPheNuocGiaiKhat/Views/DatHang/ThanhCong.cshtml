@@ -65,9 +65,12 @@
                 </p>
             </div>
 
-            <div style="display:flex;justify-content:center;">
+            <div style="display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;">
                 <a asp-controller="SanPham" asp-action="Index" class="btn btn-coffee" style="background:var(--cream-deep);color:var(--text-primary);border:1px solid var(--border);">
                     <i class="bi bi-shop"></i> Tiếp tục mua sắm
+                </a>
+                <a asp-controller="DatHang" asp-action="TheoDoi" asp-route-id="@Model.OrderId" class="btn btn-coffee">
+                    <i class="bi bi-box-seam"></i> Theo dõi đơn hàng
                 </a>
             </div>
         </div>
