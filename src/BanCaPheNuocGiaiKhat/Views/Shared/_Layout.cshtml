@@ -76,6 +76,10 @@
                                 <span class="nav-profile__name">@displayName</span>
                                 <span class="nav-profile__role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
                             </div>
+                            <a asp-controller="Auth" asp-action="Profile" class="nav-profile__item" role="menuitem">
+                                <i class="bi bi-person" style="font-size:14px;"></i>
+                                Hồ sơ của tôi
+                            </a>
                             <a asp-controller="Auth" asp-action="ChangePassword" class="nav-profile__item" role="menuitem">
                                 <i class="bi bi-lock" style="font-size:14px;"></i>
                                 Đổi mật khẩu
