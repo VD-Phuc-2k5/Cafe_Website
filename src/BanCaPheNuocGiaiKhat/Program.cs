@@ -7,6 +7,15 @@ var builder = WebApplication.CreateBuilder(args);
 // ── MVC ──────────────────────────────────────────────────────────────────
 builder.Services.AddControllersWithViews();
 
+// ── Session (dùng cho guest cart) ─────────────────────────────────────────
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(2);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 // ── Cookie Authentication ─────────────────────────────────────────────────
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -51,6 +60,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 

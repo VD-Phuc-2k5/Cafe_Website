@@ -26,8 +26,26 @@
 
             <ul class="site-nav__links">
                 <li><a asp-controller="SanPham" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "SanPham" ? "active" : "")">Shop</a></li>
-                <li><a href="#">Categories</a></li>
-                <li><a href="#">About</a></li>
+                @if (User.IsInRole("staff"))
+                {
+                    <li>
+                        <a asp-controller="BanHang"
+                        asp-action="Index"
+                        class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "BanHang" ? "active" : "")">
+                            Sales Desk
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("customer"))
+                {
+                    <li>
+                        <a asp-controller="DatHang"
+                           asp-action="DonHangCuaToi"
+                           class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "DatHang" ? "active" : "")">
+                            Đơn hàng
+                        </a>
+                    </li>
+                }
             </ul>
 
             <div class="site-nav__right">
@@ -36,9 +54,12 @@
                     <input type="text" placeholder="Search coffees..." aria-label="Search" />
                 </div>
 
-                <a href="#" class="site-nav__icon-btn" aria-label="Cart" title="Giỏ hàng">
-                    <i class="bi bi-bag" style="font-size:17px;"></i>
-                </a>
+                @if (User.IsInRole("customer"))
+                {
+                    <a asp-controller="GioHang" asp-action="Index" class="site-nav__icon-btn" aria-label="Cart" title="Giỏ hàng">
+                        <i class="bi bi-bag" style="font-size:17px;"></i>
+                    </a>
+                }
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -55,6 +76,10 @@
                                 <span class="nav-profile__name">@displayName</span>
                                 <span class="nav-profile__role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
                             </div>
+                            <a asp-controller="Auth" asp-action="Profile" class="nav-profile__item" role="menuitem">
+                                <i class="bi bi-person" style="font-size:14px;"></i>
+                                Hồ sơ của tôi
+                            </a>
                             <a asp-controller="Auth" asp-action="ChangePassword" class="nav-profile__item" role="menuitem">
                                 <i class="bi bi-lock" style="font-size:14px;"></i>
                                 Đổi mật khẩu
